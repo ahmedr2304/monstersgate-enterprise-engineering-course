@@ -9,7 +9,7 @@ Assigned scope: Part III of *Clean Architecture*, Chapters 7, 8, and 9.
 - [ ] Chapter 8: OCP — Open-Closed Principle.
 - [ ] Chapter 9: LSP — Liskov Substitution Principle.
 
-Chapter names were checked against the [publisher's table of contents](https://raw.githubusercontent.com/sdcuike/Clean-Code-Collection-Books/master/Clean%20Architecture%20A%20Craftsman%27s%20Guide%20to%20Software%20Structure%20and%20Design.pdf). 
+Chapter names were checked against the [publisher's table of contents](https://github.com/ahmedr2304/monstersgate-enterprise-engineering-course/blob/main/docs/Clean%20Architecture%20A%20Craftsman's%20Guide%20to%20Software%20Structure%20and%20Design.pdf). 
 
 These chapters cover three design principles. Keep ISP, DIP, and a full layers tutorial outside this reading checklist unless the mentor adds them. A brief explanation needed to understand a term may be marked as supporting context.
 
