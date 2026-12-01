@@ -1,0 +1,27 @@
+# Monstersgate Enterprise Engineering
+
+Ahmed Ramadan's public study workspace for the [Monstersgate mentorship](https://monstersgate.com/mentorship/groups/preparing-engineers-for-enterprise-corporations).
+
+**Workspace status:** the initial workspace is on `main` . The [course repository](https://github.com/ahmedr2304/monstersgate-enterprise-engineering-course). Later content changes have their own delivery and review states.
+
+## Start here
+
+| Area | Current material |
+| --- | --- |
+| Study Content | [Study Content](study-content\sessions\01\README.md)  |
+| Tasks | [Tasks](tasks\sessions\001-url-shortener-hld\README.md) |
+
+
+## Sessions (Study Contents)
+
+| Study Content | Current material |
+| --- | --- |
+| 01 | [Session 01 — Clean Architecture, Agile, and Design Basics](study-content\sessions\01\sources.md)  |
+
+## Sessions (Tasks)
+
+| Tasks | Current material |
+| --- | --- |
+| 01 | [Session 01 —URL-Shortener-HLD](tasks\sessions\001-url-shortener-hld\Task_001_URL_Shortener_HLD_Starter.md)  |
+
+
