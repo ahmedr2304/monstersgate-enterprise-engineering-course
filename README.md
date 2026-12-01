@@ -8,20 +8,20 @@ Ahmed Ramadan's public study workspace for the [Monstersgate mentorship](https:/
 
 | Area | Current material |
 | --- | --- |
-| Study Content | [Study Content](study-content\sessions\01\README.md)  |
-| Tasks | [Tasks](tasks\sessions\001-url-shortener-hld\README.md) |
+| Study Content | [Study Content](study-content/sessions/01/README.md)  |
+| Tasks | [Tasks](tasks/sessions/001-url-shortener-hld/README.md) |
 
 
 ## Sessions (Study Contents)
 
 | Study Content | Current material |
 | --- | --- |
-| 01 | [Session 01 — Clean Architecture, Agile, and Design Basics](study-content\sessions\01\sources.md)  |
+| 01 | [Session 01 — Clean Architecture, Agile, and Design Basics](study-content/sessions/01/sources.md)  |
 
 ## Sessions (Tasks)
 
 | Tasks | Current material |
 | --- | --- |
-| 01 | [Session 01 —URL-Shortener-HLD](tasks\sessions\001-url-shortener-hld\Task_001_URL_Shortener_HLD_Starter.md)  |
+| 01 | [Session 01 —URL-Shortener-HLD](tasks/sessions/001-url-shortener-hld/Task_001_URL_Shortener_HLD_Starter.md)  |
 
 
