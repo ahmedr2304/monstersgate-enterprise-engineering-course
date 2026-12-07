@@ -17,6 +17,8 @@ Ahmed Ramadan's public study workspace for the [Monstersgate mentorship](https:/
 | Study Content | Current material |
 | --- | --- |
 | 01 | [Session 01 — Clean Architecture, Agile, and Design Basics](study-content/sessions/01/sources.md)  |
+| 02 | [Session 02 — Career Personality, Scrum and Agile,Sprint Backlog → Issue Tracking Software,Clean Architecture,Design Principles](study-content/sessions/02/sources.md)  |
+
 
 ## Sessions (Tasks)
 
