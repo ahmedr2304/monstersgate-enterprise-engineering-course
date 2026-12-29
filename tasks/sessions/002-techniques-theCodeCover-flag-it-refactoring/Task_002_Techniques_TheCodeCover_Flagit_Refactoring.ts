@@ -143,6 +143,16 @@ function calculateBaseShipping(customer: Customer, express: boolean): number {
   }
   return shipping;
 }
+// add new function calculateWeight as applying extract method refactoring technique
+function calculateWeight(items: Item[]): number {
+  let weight = 0;
+  for (const item of items) {
+    if (item.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * item.qty;
+    else if (item.category == "books") weight += BOOK_UNIT_WEIGHT * item.qty;
+    else weight += OTHER_UNIT_WEIGHT * item.qty;
+  }
+  return weight;
+}
 
 // add new function calculateShipping as applying extract method refactoring technique
 function calculateShipping(
@@ -253,14 +263,18 @@ export class OrderProcessor {
         // }
 
         let weight = 0;
-        for (const i of items) {
-          if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
-          else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
-          else weight += OTHER_UNIT_WEIGHT * i.qty;
-        }
+        // 
+        weight = calculateWeight(items);
+        // for (const i of items) {
+        //   if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
+        //   else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
+        //   else weight += OTHER_UNIT_WEIGHT * i.qty;
+        // }
+
+
         if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
 
-        if (subtotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
+        if (discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
           discountedTotal = discountedTotal + GIFT_WRAP_CHARGE;
