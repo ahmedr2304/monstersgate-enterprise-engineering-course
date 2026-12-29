@@ -183,6 +183,19 @@ function calculateShipping(
         //   if (express) shipping = OTHER_EXPRESS_SHIPPING;
         //   else shipping = OTHER_STANDARD_SHIPPING;
         // }
+
+        //let weight = 0;
+        // moved this code as it is refactored into a separate method calculateWeight
+        const weight = calculateWeight(items);
+        // for (const i of items) {
+        //   if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
+        //   else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
+        //   else weight += OTHER_UNIT_WEIGHT * i.qty;
+        // }
+
+
+        if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
+        if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
         return shipping;
 
 }
@@ -266,19 +279,19 @@ export class OrderProcessor {
         //   else shipping = OTHER_STANDARD_SHIPPING;
         // }
 
-        let weight = 0;
-        // 
-        weight = calculateWeight(items);
-        // for (const i of items) {
-        //   if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
-        //   else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
-        //   else weight += OTHER_UNIT_WEIGHT * i.qty;
-        // }
+      //   let weight = 0;
+      //   // 
+      //   weight = calculateWeight(items);
+      //   // for (const i of items) {
+      //   //   if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
+      //   //   else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
+      //   //   else weight += OTHER_UNIT_WEIGHT * i.qty;
+      //   // }
 
 
-        if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
-      //EXTRACTED FREE SHIPPING ELIGIBILITY CHECK INTO A SEPARATE METHOD
-        if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
+      //   if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
+      // //EXTRACTED FREE SHIPPING ELIGIBILITY CHECK INTO A SEPARATE METHOD
+      //   if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
       //  if (discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
