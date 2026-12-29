@@ -57,14 +57,15 @@ export class OrderProcessor {
     express: boolean,
     giftWrap: boolean,
     isTest: boolean
-  ): number {
+  ): number 
+  {
     //02- Code smell : Deeply nested code
+ 
+
     if (customer != null) {
     if (items.length > 0) {
-        let total = 0;
-        for (const i of items) {
-          total = total + i.price * i.qty;
-        }
+
+        let total = calculateSubtotal(items);
         //extract the discount calculation into a separate method - REFACTORING
       //03- Code smell : magic numbers
       // 04-Code smell : Poor naming
@@ -158,7 +159,20 @@ export class OrderProcessor {
       this.log.push("No customer");
       return -2;
     }
+    //  add new function calculateSubtotal as applying extract method refactoring technique 
+  function calculateSubtotal(items: Item[]): number {
+    let subtotal = 0;
+    for (const item of items) {
+        subtotal += item.price * item.qty;
+    }
+
+    return subtotal;
+     }
+
+
   }
+// seprate in another class to acheive single responsibility principle
+
 
   printInvoice(customer: Customer, items: Item[], total: number): string {
     let out = "INVOICE\n";
@@ -179,7 +193,7 @@ export class OrderProcessor {
     out += "TOTAL: " + total + " EGP\n";
     return out;
   }
-
+// seprate in another class to acheive single responsibility principle
   sendEmail(to: string, subject: string, body: string): void {
     console.log("EMAIL to=" + to + " subject=" + subject + " body=" + body);
   }
