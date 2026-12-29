@@ -211,6 +211,14 @@ function calculateTax(customer: Customer, taxableTotal: number): number
 function roundMoney(total: number): number {
   return Math.round(total * MONEY_PRECISION) / MONEY_PRECISION;
 }
+//add new function formatAddress as applying extract method refactoring technique and Shared formatting
+function formatAddress(customer: Customer): string {
+  return customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country;
+}
+
+
+
+
 export class OrderProcessor {
   public log: string[] = [];
 //01- code smell : long menthod
@@ -333,7 +341,8 @@ export class OrderProcessor {
             customer.email,
             "Order confirmed",
             "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
-              customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
+             formatAddress(customer)
+            //  customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
           );
           this.log.push("Order processed for " + customer.email + " total=" + total);
         }
@@ -357,7 +366,7 @@ export class OrderProcessor {
   printInvoice(customer: Customer, items: Item[], total: number): string {
     let out = "INVOICE\n";
     out += customer.name + "\n";
-    out += customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country + "\n";
+    out += formatAddress(customer) + "\n";
     out += "----------------\n";
     let sub = 0;
     for (const i of items) {
