@@ -153,7 +153,11 @@ function calculateWeight(items: Item[]): number {
   }
   return weight;
 }
+// add new function isEligibleForFreeShipping as applying extract method refactoring technique
 
+function isEligibleForFreeShipping(customer: Customer, discountedTotal: number): boolean {
+  return discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular";
+}
 // add new function calculateShipping as applying extract method refactoring technique
 function calculateShipping(
   customer: Customer,
@@ -273,8 +277,9 @@ export class OrderProcessor {
 
 
         if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
-
-        if (discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
+      //EXTRACTED FREE SHIPPING ELIGIBILITY CHECK INTO A SEPARATE METHOD
+        if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
+      //  if (discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
           discountedTotal = discountedTotal + GIFT_WRAP_CHARGE;
