@@ -127,6 +127,22 @@ function evaluateCoupon(
   }
   return { discount: customerDiscount, invalid: false };
 }
+//Extract Method / Decompose Conditional
+// add new function calculateBaseShipping as applying extract method refactoring technique
+function calculateBaseShipping(customer: Customer, express: boolean): number {
+  let shipping = 0;
+  if (customer.country == "EG") {
+    shipping = express ? EGYPT_EXPRESS_SHIPPING : EGYPT_STANDARD_SHIPPING;
+    if (customer.city == "Cairo" || customer.city == "Giza") {
+      shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+    }
+  } else if (customer.country == "SA" || customer.country == "AE") {
+    shipping = express ? GULF_EXPRESS_SHIPPING : GULF_STANDARD_SHIPPING;
+  } else {
+    shipping = express ? OTHER_EXPRESS_SHIPPING : OTHER_STANDARD_SHIPPING;
+  }
+  return shipping;
+}
 
 // add new function calculateShipping as applying extract method refactoring technique
 function calculateShipping(
@@ -137,21 +153,22 @@ function calculateShipping(
 ): number
 {
     
-         let shipping = 0;
-        if (customer.country == "EG") {
-          if (express) {
-            shipping = EGYPT_EXPRESS_SHIPPING;
-          } else {
-            shipping = EGYPT_STANDARD_SHIPPING;
-          }
-          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
-        } else if (customer.country == "SA" || customer.country == "AE") {
-          if (express) shipping = GULF_EXPRESS_SHIPPING;
-          else shipping = GULF_STANDARD_SHIPPING;
-        } else {
-          if (express) shipping = OTHER_EXPRESS_SHIPPING;
-          else shipping = OTHER_STANDARD_SHIPPING;
-        }
+         let shipping = calculateBaseShipping(customer, express);
+       ///REmoved this code as it is refactored into a separate method calculateBaseShipping
+        // if (customer.country == "EG") {
+        //   if (express) {
+        //     shipping = EGYPT_EXPRESS_SHIPPING;
+        //   } else {
+        //     shipping = EGYPT_STANDARD_SHIPPING;
+        //   }
+        //   if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+        // } else if (customer.country == "SA" || customer.country == "AE") {
+        //   if (express) shipping = GULF_EXPRESS_SHIPPING;
+        //   else shipping = GULF_STANDARD_SHIPPING;
+        // } else {
+        //   if (express) shipping = OTHER_EXPRESS_SHIPPING;
+        //   else shipping = OTHER_STANDARD_SHIPPING;
+        // }
         return shipping;
 
 }
