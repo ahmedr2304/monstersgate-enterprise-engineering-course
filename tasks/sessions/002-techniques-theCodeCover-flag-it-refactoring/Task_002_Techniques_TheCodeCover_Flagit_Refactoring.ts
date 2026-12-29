@@ -24,7 +24,7 @@ export class Customer {
   public joinedYear: number;
   public orders: any[] = [];
   public points: number = 0;
-
+//05- code smell : long paramter list && Data Class
   constructor(
     name: string,
     type: string,
@@ -48,7 +48,8 @@ export class Customer {
 
 export class OrderProcessor {
   public log: string[] = [];
-
+//01- code smell : long menthod
+//05- code smell : long paramter list
   process(
     customer: Customer | null,
     items: Item[],
@@ -57,13 +58,16 @@ export class OrderProcessor {
     giftWrap: boolean,
     isTest: boolean
   ): number {
+    //02- Code smell : Deeply nested code
     if (customer != null) {
-      if (items.length > 0) {
+    if (items.length > 0) {
         let total = 0;
         for (const i of items) {
           total = total + i.price * i.qty;
         }
-
+        //extract the discount calculation into a separate method - REFACTORING
+      //03- Code smell : magic numbers
+      // 04-Code smell : Poor naming
         // discount
         let d = 0;
         if (customer.type == "regular") {
@@ -77,7 +81,7 @@ export class OrderProcessor {
         } else if (customer.type == "employee") {
           d = total * 0.3;
         }
-
+        //EXTRACTED COUPON CODE VALIDATION INTO A SEPARATE METHOD - REFACTORING
         // coupon
         if (couponCode != null && couponCode != "") {
           if (couponCode == "WELCOME10" && customer.orders.length == 0) {
@@ -90,7 +94,7 @@ export class OrderProcessor {
         }
 
         total = total - d;
-
+//EXTRACTED SHIPPING CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // shipping
         let s = 0;
         if (customer.country == "EG") {
@@ -122,7 +126,7 @@ export class OrderProcessor {
           total = total + 25;
         }
         total = total + s;
-
+      //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
         let tax = 0;
         if (customer.country == "EG") tax = total * 0.14;
