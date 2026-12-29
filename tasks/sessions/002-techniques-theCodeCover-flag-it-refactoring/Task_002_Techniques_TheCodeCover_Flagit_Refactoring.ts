@@ -193,7 +193,6 @@ function calculateShipping(
         //   else weight += OTHER_UNIT_WEIGHT * i.qty;
         // }
 
-
         if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
         if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
         return shipping;
@@ -294,20 +293,22 @@ export class OrderProcessor {
       //   if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
       //  if (discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
+     // set new variable taxableTotal to calculate the total amount before tax to avoid code duplication
+      let taxableTotal = discountedTotal;
         if (giftWrap) {
-          discountedTotal = discountedTotal + GIFT_WRAP_CHARGE;
+          taxableTotal = taxableTotal + GIFT_WRAP_CHARGE;
         }
-        subtotal = subtotal + shipping;
+        taxableTotal = taxableTotal + shipping;
 
 
 
       //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
         let tax = 0;
-        if (customer.country == "EG") tax = subtotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
-        else if (customer.country == "SA") tax = subtotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
-        else if (customer.country == "AE") tax = subtotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
-        subtotal = subtotal + tax;
+        if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        subtotal = taxableTotal + tax;
 
         subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
 
