@@ -24,7 +24,7 @@ export class Customer {
   public joinedYear: number;
   public orders: any[] = [];
   public points: number = 0;
-
+//05- code smell : long paramter list && Data Class
   constructor(
     name: string,
     type: string,
@@ -45,10 +45,205 @@ export class Customer {
     this.joinedYear = joinedYear;
   }
 }
+// Replace Magic Numbers
+// const Discounts 
+const REGULAR_DISCOUNT_THRESHOLD = 500;
+const REGULAR_DISCOUNT_RATE = 0.02;
+const GOLD_DISCOUNT_RATE = 0.05;
+const PLATINUM_DISCOUNT_RATE = 0.1;
+const EMPLOYEE_DISCOUNT_RATE = 0.3;
+const LOYALTY_YEARS_THRESHOLD = 5;
+const LOYALTY_DISCOUNT_RATE = 0.02;
+const WELCOME_DISCOUNT_RATE = 0.1;
+const BLACK_FRIDAY_DISCOUNT = 50;
+//coupon code validation
+const NOVEMBER_MONTH_INDEX = 10;
+
+// Shipping consts
+const EGYPT_STANDARD_SHIPPING = 40;
+const EGYPT_EXPRESS_SHIPPING = 80;
+const CAIRO_GIZA_SHIPPING_REDUCTION = 10;
+const GULF_STANDARD_SHIPPING = 150;
+const GULF_EXPRESS_SHIPPING = 250;
+const OTHER_STANDARD_SHIPPING = 300;
+const OTHER_EXPRESS_SHIPPING = 400;
+//Weight Consts
+const ELECTRONICS_UNIT_WEIGHT = 2;
+const BOOK_UNIT_WEIGHT = 0.5;
+const OTHER_UNIT_WEIGHT = 1;
+const WEIGHT_THRESHOLD = 10;
+const EXCESS_WEIGHT_CHARGE = 5;
+const FREE_SHIPPING_THRESHOLD = 1000;
+const GIFT_WRAP_CHARGE = 25;
+
+const EGYPT_VAT_PERCENTAGE = 14;
+const SAUDI_VAT_PERCENTAGE = 15;
+const UAE_VAT_PERCENTAGE = 5;
+const PERCENTAGE_SCALE = 100;
+const MONEY_PRECISION = 100;
+const POINTS_DIVISOR = 10;
+
+//
+const NO_ITEMS = -1;
+const NO_CUSTOMER = -2;
+   
+  function calculateSubtotal(items: Item[]): number {
+    let subtotal = 0;
+    for (const item of items) {
+        subtotal += item.price * item.qty;
+    }
+
+    return subtotal;
+  }
+  
+function calculateCustomerDiscount(customer: Customer, subtotal: number):number{
+  let discount = 0;
+        if (customer.type == "regular") {
+          if (subtotal > REGULAR_DISCOUNT_THRESHOLD) discount = subtotal * REGULAR_DISCOUNT_RATE;
+        } else if (customer.type == "gold") {
+          discount = subtotal * GOLD_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        } else if (customer.type == "platinum") {
+          discount = subtotal * PLATINUM_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        } else if (customer.type == "employee") {
+          discount = subtotal * EMPLOYEE_DISCOUNT_RATE;
+        }
+        return discount;
+}
+
+function evaluateCoupon(
+  customer: Customer,
+  couponCode: string,
+  subtotal: number,
+  customerDiscount: number
+): { discount: number; invalid: boolean } {
+  if (couponCode != null && couponCode != "") {
+    if (couponCode == "WELCOME10" && customer.orders.length == 0) {
+      return { discount: customerDiscount + subtotal * WELCOME_DISCOUNT_RATE, invalid: false };
+    } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
+      return { discount: customerDiscount + BLACK_FRIDAY_DISCOUNT, invalid: false };
+    } else {
+      return { discount: customerDiscount, invalid: true };
+    }
+  }
+  return { discount: customerDiscount, invalid: false };
+}
+
+function calculateBaseShipping(customer: Customer, express: boolean): number {
+  let shipping = 0;
+  if (customer.country == "EG") {
+    shipping = express ? EGYPT_EXPRESS_SHIPPING : EGYPT_STANDARD_SHIPPING;
+    if (customer.city == "Cairo" || customer.city == "Giza") {
+      shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+    }
+  } else if (customer.country == "SA" || customer.country == "AE") {
+    shipping = express ? GULF_EXPRESS_SHIPPING : GULF_STANDARD_SHIPPING;
+  } else {
+    shipping = express ? OTHER_EXPRESS_SHIPPING : OTHER_STANDARD_SHIPPING;
+  }
+  return shipping;
+}
+
+function calculateWeight(items: Item[]): number {
+  let weight = 0;
+  for (const item of items) {
+    if (item.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * item.qty;
+    else if (item.category == "books") weight += BOOK_UNIT_WEIGHT * item.qty;
+    else weight += OTHER_UNIT_WEIGHT * item.qty;
+  }
+  return weight;
+}
+
+
+function isEligibleForFreeShipping(customer: Customer, discountedTotal: number): boolean {
+  return discountedTotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular";
+}
+
+function calculateShipping(
+  customer: Customer,
+  items: Item[],
+  express: boolean,
+  discountedTotal: number
+): number
+{
+    
+         let shipping = calculateBaseShipping(customer, express);
+       ///REmoved this code as it is refactored into a separate method calculateBaseShipping
+        // if (customer.country == "EG") {
+        //   if (express) {
+        //     shipping = EGYPT_EXPRESS_SHIPPING;
+        //   } else {
+        //     shipping = EGYPT_STANDARD_SHIPPING;
+        //   }
+        //   if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+        // } else if (customer.country == "SA" || customer.country == "AE") {
+        //   if (express) shipping = GULF_EXPRESS_SHIPPING;
+        //   else shipping = GULF_STANDARD_SHIPPING;
+        // } else {
+        //   if (express) shipping = OTHER_EXPRESS_SHIPPING;
+        //   else shipping = OTHER_STANDARD_SHIPPING;
+        // }
+
+        //let weight = 0;
+        // moved this code as it is refactored into a separate method calculateWeight
+        const weight = calculateWeight(items);
+        // for (const i of items) {
+        //   if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
+        //   else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
+        //   else weight += OTHER_UNIT_WEIGHT * i.qty;
+        // }
+
+        if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
+        if (isEligibleForFreeShipping(customer, discountedTotal)) shipping = 0;
+        return shipping;
+
+}
+
+function calculateTax(customer: Customer, taxableTotal: number): number 
+{
+      let tax = 0;
+        if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        return tax;
+}
+
+function roundMoney(total: number): number {
+  return Math.round(total * MONEY_PRECISION) / MONEY_PRECISION;
+}
+
+function formatAddress(customer: Customer): string {
+  return customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country;
+}
+
+function completeOrder(
+  processor: OrderProcessor, customer: Customer, items: Item[], total: number
+): void {
+  customer.orders.push({ items: items, total: total, date: new Date() });
+  customer.points = customer.points + Math.floor(total / POINTS_DIVISOR);
+  if (customer.type == "employee") customer.points = 0;
+
+  processor.sendEmail(
+    customer.email,
+    "Order confirmed",
+    "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
+      formatAddress(customer)
+  );
+  processor.log.push("Order processed for " + customer.email + " total=" + total);
+}
+
+ 
+function getVatPercentage(customer: Customer): number {
+  if (customer.country == "EG") return EGYPT_VAT_PERCENTAGE;
+  if (customer.country == "SA") return SAUDI_VAT_PERCENTAGE;
+  if (customer.country == "AE") return UAE_VAT_PERCENTAGE;
+  return 0;
+}
+
 
 export class OrderProcessor {
   public log: string[] = [];
-
   process(
     customer: Customer | null,
     items: Item[],
@@ -56,126 +251,81 @@ export class OrderProcessor {
     express: boolean,
     giftWrap: boolean,
     isTest: boolean
-  ): number {
-    if (customer != null) {
-      if (items.length > 0) {
-        let total = 0;
-        for (const i of items) {
-          total = total + i.price * i.qty;
-        }
+  ): number 
+  {
+   if (customer == null)
+    {
+      this.log.push("No customer");
+      return NO_CUSTOMER;
+    }
 
-        // discount
-        let d = 0;
-        if (customer.type == "regular") {
-          if (total > 500) d = total * 0.02;
-        } else if (customer.type == "gold") {
-          d = total * 0.05;
-          if (new Date().getFullYear() - customer.joinedYear > 5) d = d + total * 0.02;
-        } else if (customer.type == "platinum") {
-          d = total * 0.1;
-          if (new Date().getFullYear() - customer.joinedYear > 5) d = d + total * 0.02;
-        } else if (customer.type == "employee") {
-          d = total * 0.3;
-        }
+    if(items.length == 0)
+      {
+        this.log.push("No items");
+        return NO_ITEMS;        
+      }
+
+    
+        let subtotal = calculateSubtotal(items);
+      // discount
+      let  customerDiscount = calculateCustomerDiscount(customer, subtotal);
 
         // coupon
-        if (couponCode != null && couponCode != "") {
-          if (couponCode == "WELCOME10" && customer.orders.length == 0) {
-            d = d + total * 0.1;
-          } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == 10) {
-            d = d + 50;
-          } else {
-            this.log.push("Invalid coupon " + couponCode);
-          }
-        }
+        const couponEvaluation = evaluateCoupon(customer, couponCode, subtotal, customerDiscount);
+        if (couponEvaluation.invalid) this.log.push("Invalid coupon " + couponCode);
 
-        total = total - d;
+
+       let discountedTotal = subtotal - couponEvaluation.discount;
 
         // shipping
-        let s = 0;
-        if (customer.country == "EG") {
-          if (express) {
-            s = 80;
-          } else {
-            s = 40;
-          }
-          if (customer.city == "Cairo" || customer.city == "Giza") s = s - 10;
-        } else if (customer.country == "SA" || customer.country == "AE") {
-          if (express) s = 250;
-          else s = 150;
-        } else {
-          if (express) s = 400;
-          else s = 300;
-        }
+        let shipping = calculateShipping(customer, items, express, discountedTotal);
 
-        let w = 0;
-        for (const i of items) {
-          if (i.category == "electronics") w += 2 * i.qty;
-          else if (i.category == "books") w += 0.5 * i.qty;
-          else w += 1 * i.qty;
-        }
-        if (w > 10) s = s + (w - 10) * 5;
-
-        if (total > 1000 && customer.type != "regular") s = 0;
-
+      let taxableTotal = discountedTotal;
         if (giftWrap) {
-          total = total + 25;
+          taxableTotal = taxableTotal + GIFT_WRAP_CHARGE;
         }
-        total = total + s;
+        taxableTotal = taxableTotal + shipping;
 
         // tax
-        let tax = 0;
-        if (customer.country == "EG") tax = total * 0.14;
-        else if (customer.country == "SA") tax = total * 0.15;
-        else if (customer.country == "AE") tax = total * 0.05;
-        total = total + tax;
+        const tax = calculateTax(customer, taxableTotal);
+        subtotal = taxableTotal + tax;
 
-        total = Math.round(total * 100) / 100;
 
+        const total = roundMoney(subtotal);
         if (!isTest) {
-          customer.orders.push({ items: items, total: total, date: new Date() });
-          customer.points = customer.points + Math.floor(total / 10);
-          if (customer.type == "employee") customer.points = 0; // employees don't earn points
-          this.sendEmail(
-            customer.email,
-            "Order confirmed",
-            "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
-              customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
-          );
-          this.log.push("Order processed for " + customer.email + " total=" + total);
+           completeOrder(this, customer, items, total);
+
         }
 
         return total;
-      } else {
-        this.log.push("No items");
-        return -1;
-      }
-    } else {
-      this.log.push("No customer");
-      return -2;
-    }
+       
+    
+    
+ 
+
+
   }
+// seprate in another class to acheive single responsibility principle
+
 
   printInvoice(customer: Customer, items: Item[], total: number): string {
     let out = "INVOICE\n";
     out += customer.name + "\n";
-    out += customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country + "\n";
+    out += formatAddress(customer) + "\n";
     out += "----------------\n";
-    let sub = 0;
-    for (const i of items) {
-      out += i.name + " x" + i.qty + " = " + i.price * i.qty + "\n";
-      sub = sub + i.price * i.qty;
+    let subtotal = 0;
+    for (const item of items) {
+      out += item.name + " x" + item.qty + " = " + item.price * item.qty + "\n";
+      subtotal = subtotal + item.price * item.qty;
     }
-    out += "Subtotal: " + sub + "\n";
-    let tax = 0;
-    if (customer.country == "EG") tax = 14;
-    else if (customer.country == "SA") tax = 15;
-    else if (customer.country == "AE") tax = 5;
-    out += "VAT: " + tax + "%\n";
+    out += "Subtotal: " + subtotal + "\n";
+
+    
+    out += "VAT: " + getVatPercentage(customer) + "%\n";
     out += "TOTAL: " + total + " EGP\n";
     return out;
   }
-
+// seprate in another class to acheive single responsibility principle
   sendEmail(to: string, subject: string, body: string): void {
     console.log("EMAIL to=" + to + " subject=" + subject + " body=" + body);
   }
