@@ -45,6 +45,45 @@ export class Customer {
     this.joinedYear = joinedYear;
   }
 }
+// Replace Magic Numbers
+// const Discounts 
+const REGULAR_DISCOUNT_THRESHOLD = 500;
+const REGULAR_DISCOUNT_RATE = 0.02;
+const GOLD_DISCOUNT_RATE = 0.05;
+const PLATINUM_DISCOUNT_RATE = 0.1;
+const EMPLOYEE_DISCOUNT_RATE = 0.3;
+const LOYALTY_YEARS_THRESHOLD = 5;
+const LOYALTY_DISCOUNT_RATE = 0.02;
+const WELCOME_DISCOUNT_RATE = 0.1;
+const BLACK_FRIDAY_DISCOUNT = 50;
+//coupon code validation
+const NOVEMBER_MONTH_INDEX = 10;
+
+// Shipping consts
+const EGYPT_STANDARD_SHIPPING = 40;
+const EGYPT_EXPRESS_SHIPPING = 80;
+const CAIRO_GIZA_SHIPPING_REDUCTION = 10;
+const GULF_STANDARD_SHIPPING = 150;
+const GULF_EXPRESS_SHIPPING = 250;
+const OTHER_STANDARD_SHIPPING = 300;
+const OTHER_EXPRESS_SHIPPING = 400;
+//Weight Consts
+const ELECTRONICS_UNIT_WEIGHT = 2;
+const BOOK_UNIT_WEIGHT = 0.5;
+const OTHER_UNIT_WEIGHT = 1;
+const WEIGHT_THRESHOLD = 10;
+const EXCESS_WEIGHT_CHARGE = 5;
+const FREE_SHIPPING_THRESHOLD = 1000;
+const GIFT_WRAP_CHARGE = 25;
+
+const EGYPT_VAT_PERCENTAGE = 14;
+const SAUDI_VAT_PERCENTAGE = 15;
+const UAE_VAT_PERCENTAGE = 5;
+const PERCENTAGE_SCALE = 100;
+const MONEY_PRECISION = 100;
+const POINTS_DIVISOR = 10;
+
+
    //  add new function calculateSubtotal as applying extract method refactoring technique 
   function calculateSubtotal(items: Item[]): number {
     let subtotal = 0;
@@ -82,23 +121,23 @@ export class OrderProcessor {
         // discount
         let discount = 0;
         if (customer.type == "regular") {
-          if (subtotal > 500) discount = subtotal * 0.02;
+          if (subtotal > REGULAR_DISCOUNT_THRESHOLD) discount = subtotal * REGULAR_DISCOUNT_RATE;
         } else if (customer.type == "gold") {
-          discount = subtotal * 0.05;
-          if (new Date().getFullYear() - customer.joinedYear > 5) discount = discount + subtotal * 0.02;
+          discount = subtotal * GOLD_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
         } else if (customer.type == "platinum") {
-          discount = subtotal * 0.1;
-          if (new Date().getFullYear() - customer.joinedYear > 5) discount = discount + subtotal * 0.02;
+          discount = subtotal * PLATINUM_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
         } else if (customer.type == "employee") {
-          discount = subtotal * 0.3;
+          discount = subtotal * EMPLOYEE_DISCOUNT_RATE;
         }
         //EXTRACTED COUPON CODE VALIDATION INTO A SEPARATE METHOD - REFACTORING
         // coupon
         if (couponCode != null && couponCode != "") {
           if (couponCode == "WELCOME10" && customer.orders.length == 0) {
-            discount = discount + subtotal * 0.1;
-          } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == 10) {
-            discount = discount + 50;
+            discount = discount + subtotal * WELCOME_DISCOUNT_RATE;
+          } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
+            discount = discount + BLACK_FRIDAY_DISCOUNT;
           } else {
             this.log.push("Invalid coupon " + couponCode);
           }
@@ -110,46 +149,49 @@ export class OrderProcessor {
         let shipping = 0;
         if (customer.country == "EG") {
           if (express) {
-            shipping = 80;
+            shipping = EGYPT_EXPRESS_SHIPPING;
           } else {
-            shipping = 40;
+            shipping = EGYPT_STANDARD_SHIPPING;
           }
-          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - 10;
+          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
         } else if (customer.country == "SA" || customer.country == "AE") {
-          if (express) shipping = 250;
-          else shipping = 150;
+          if (express) shipping = GULF_EXPRESS_SHIPPING;
+          else shipping = GULF_STANDARD_SHIPPING;
         } else {
-          if (express) shipping = 400;
-          else shipping = 300;
+          if (express) shipping = OTHER_EXPRESS_SHIPPING;
+          else shipping = OTHER_STANDARD_SHIPPING;
         }
 
         let weight = 0;
         for (const i of items) {
-          if (i.category == "electronics") weight += 2 * i.qty;
-          else if (i.category == "books") weight += 0.5 * i.qty;
-          else weight += 1 * i.qty;
+          if (i.category == "electronics") weight += ELECTRONICS_UNIT_WEIGHT * i.qty;
+          else if (i.category == "books") weight += BOOK_UNIT_WEIGHT * i.qty;
+          else weight += OTHER_UNIT_WEIGHT * i.qty;
         }
-        if (weight > 10) shipping = shipping + (weight - 10) * 5;
+        if (weight > WEIGHT_THRESHOLD) shipping = shipping + (weight - WEIGHT_THRESHOLD) * EXCESS_WEIGHT_CHARGE;
 
-        if (subtotal > 1000 && customer.type != "regular") shipping = 0;
+        if (subtotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
-          subtotal = subtotal + 25;
+          subtotal = subtotal + GIFT_WRAP_CHARGE;
         }
         subtotal = subtotal + shipping;
+
+
+
       //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
         let tax = 0;
-        if (customer.country == "EG") tax = subtotal * 0.14;
-        else if (customer.country == "SA") tax = subtotal * 0.15;
-        else if (customer.country == "AE") tax = subtotal * 0.05;
+        if (customer.country == "EG") tax = subtotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "SA") tax = subtotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "AE") tax = subtotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         subtotal = subtotal + tax;
 
-        subtotal = Math.round(subtotal * 100) / 100;
+        subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
 
         if (!isTest) {
           customer.orders.push({ items: items, total: subtotal, date: new Date() });
-          customer.points = customer.points + Math.floor(subtotal / 10);
+          customer.points = customer.points + Math.floor(subtotal / POINTS_DIVISOR);
           if (customer.type == "employee") customer.points = 0; // employees don't earn points
           this.sendEmail(
             customer.email,
@@ -188,9 +230,9 @@ export class OrderProcessor {
     }
     out += "Subtotal: " + sub + "\n";
     let tax = 0;
-    if (customer.country == "EG") tax = 14;
-    else if (customer.country == "SA") tax = 15;
-    else if (customer.country == "AE") tax = 5;
+    if (customer.country == "EG") tax = EGYPT_VAT_PERCENTAGE;
+    else if (customer.country == "SA") tax = SAUDI_VAT_PERCENTAGE;
+    else if (customer.country == "AE") tax = UAE_VAT_PERCENTAGE;
     out += "VAT: " + tax + "%\n";
     out += "TOTAL: " + total + " EGP\n";
     return out;
