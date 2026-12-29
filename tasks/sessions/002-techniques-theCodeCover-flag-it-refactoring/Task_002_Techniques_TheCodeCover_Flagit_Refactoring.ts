@@ -207,6 +207,10 @@ function calculateTax(customer: Customer, taxableTotal: number): number
         else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         return tax;
 }
+//add new function roundMoney as applying extract method refactoring technique
+function roundMoney(total: number): number {
+  return Math.round(total * MONEY_PRECISION) / MONEY_PRECISION;
+}
 export class OrderProcessor {
   public log: string[] = [];
 //01- code smell : long menthod
@@ -312,29 +316,29 @@ export class OrderProcessor {
 
       //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
-        let tax = calculateTax(customer, taxableTotal);
+        const tax = calculateTax(customer, taxableTotal);
 
         // if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         // else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         // else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         subtotal = taxableTotal + tax;
 
-        subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
-
+        //subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
+        const total = roundMoney(subtotal);
         if (!isTest) {
-          customer.orders.push({ items: items, total: subtotal, date: new Date() });
-          customer.points = customer.points + Math.floor(subtotal / POINTS_DIVISOR);
+          customer.orders.push({ items: items, total: total, date: new Date() });
+          customer.points = customer.points + Math.floor(total / POINTS_DIVISOR);
           if (customer.type == "employee") customer.points = 0; // employees don't earn points
           this.sendEmail(
             customer.email,
             "Order confirmed",
-            "Hi " + customer.name + ", your total is " + subtotal + " EGP. Shipping to " +
+            "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
               customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
           );
-          this.log.push("Order processed for " + customer.email + " total=" + subtotal);
+          this.log.push("Order processed for " + customer.email + " total=" + total);
         }
 
-        return subtotal;
+        return total;
       } else {
         this.log.push("No items");
         return -1;
