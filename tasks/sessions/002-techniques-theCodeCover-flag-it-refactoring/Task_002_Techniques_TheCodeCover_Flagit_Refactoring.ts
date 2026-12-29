@@ -198,7 +198,15 @@ function calculateShipping(
         return shipping;
 
 }
-
+// add new function calculateTax as applying extract method refactoring technique
+function calculateTax(customer: Customer, taxableTotal: number): number 
+{
+      let tax = 0;
+        if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        return tax;
+}
 export class OrderProcessor {
   public log: string[] = [];
 //01- code smell : long menthod
@@ -304,10 +312,11 @@ export class OrderProcessor {
 
       //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
-        let tax = 0;
-        if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
-        else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
-        else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        let tax = calculateTax(customer, taxableTotal);
+
+        // if (customer.country == "EG") tax = taxableTotal * (EGYPT_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        // else if (customer.country == "SA") tax = taxableTotal * (SAUDI_VAT_PERCENTAGE / PERCENTAGE_SCALE);
+        // else if (customer.country == "AE") tax = taxableTotal * (UAE_VAT_PERCENTAGE / PERCENTAGE_SCALE);
         subtotal = taxableTotal + tax;
 
         subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
