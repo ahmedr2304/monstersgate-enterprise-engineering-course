@@ -128,6 +128,33 @@ function evaluateCoupon(
   return { discount: customerDiscount, invalid: false };
 }
 
+// add new function calculateShipping as applying extract method refactoring technique
+function calculateShipping(
+  customer: Customer,
+  items: Item[],
+  express: boolean,
+  discountedTotal: number
+): number
+{
+    
+         let shipping = 0;
+        if (customer.country == "EG") {
+          if (express) {
+            shipping = EGYPT_EXPRESS_SHIPPING;
+          } else {
+            shipping = EGYPT_STANDARD_SHIPPING;
+          }
+          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+        } else if (customer.country == "SA" || customer.country == "AE") {
+          if (express) shipping = GULF_EXPRESS_SHIPPING;
+          else shipping = GULF_STANDARD_SHIPPING;
+        } else {
+          if (express) shipping = OTHER_EXPRESS_SHIPPING;
+          else shipping = OTHER_STANDARD_SHIPPING;
+        }
+        return shipping;
+
+}
 
 export class OrderProcessor {
   public log: string[] = [];
@@ -191,21 +218,22 @@ export class OrderProcessor {
 
 //EXTRACTED SHIPPING CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // shipping
-        let shipping = 0;
-        if (customer.country == "EG") {
-          if (express) {
-            shipping = EGYPT_EXPRESS_SHIPPING;
-          } else {
-            shipping = EGYPT_STANDARD_SHIPPING;
-          }
-          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
-        } else if (customer.country == "SA" || customer.country == "AE") {
-          if (express) shipping = GULF_EXPRESS_SHIPPING;
-          else shipping = GULF_STANDARD_SHIPPING;
-        } else {
-          if (express) shipping = OTHER_EXPRESS_SHIPPING;
-          else shipping = OTHER_STANDARD_SHIPPING;
-        }
+        let shipping = calculateShipping(customer, items, express, discountedTotal);
+ /// Removed this code as it is refactored into a separate method calculateShipping
+        // if (customer.country == "EG") {
+        //   if (express) {
+        //     shipping = EGYPT_EXPRESS_SHIPPING;
+        //   } else {
+        //     shipping = EGYPT_STANDARD_SHIPPING;
+        //   }
+        //   if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - CAIRO_GIZA_SHIPPING_REDUCTION;
+        // } else if (customer.country == "SA" || customer.country == "AE") {
+        //   if (express) shipping = GULF_EXPRESS_SHIPPING;
+        //   else shipping = GULF_STANDARD_SHIPPING;
+        // } else {
+        //   if (express) shipping = OTHER_EXPRESS_SHIPPING;
+        //   else shipping = OTHER_STANDARD_SHIPPING;
+        // }
 
         let weight = 0;
         for (const i of items) {
