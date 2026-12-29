@@ -109,6 +109,25 @@ function calculateCustomerDiscount(customer: Customer, subtotal: number):number{
         }
         return discount;
 }
+// add new function evaluateCoupon as applying extract method refactoring technique
+function evaluateCoupon(
+  customer: Customer,
+  couponCode: string,
+  subtotal: number,
+  customerDiscount: number
+): { discount: number; invalid: boolean } {
+  if (couponCode != null && couponCode != "") {
+    if (couponCode == "WELCOME10" && customer.orders.length == 0) {
+      return { discount: customerDiscount + subtotal * WELCOME_DISCOUNT_RATE, invalid: false };
+    } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
+      return { discount: customerDiscount + BLACK_FRIDAY_DISCOUNT, invalid: false };
+    } else {
+      return { discount: customerDiscount, invalid: true };
+    }
+  }
+  return { discount: customerDiscount, invalid: false };
+}
+
 
 export class OrderProcessor {
   public log: string[] = [];
@@ -136,7 +155,7 @@ export class OrderProcessor {
         
       // discount
       let  customerDiscount = calculateCustomerDiscount(customer, subtotal);
-      
+
    // Removed this code as it is refactored into a separate method calculateCustomerDiscount
         // let discount = 0;  
         // if (customer.type == "regular") {
@@ -154,17 +173,22 @@ export class OrderProcessor {
 
         //EXTRACTED COUPON CODE VALIDATION INTO A SEPARATE METHOD - REFACTORING
         // coupon
-        if (couponCode != null && couponCode != "") {
-          if (couponCode == "WELCOME10" && customer.orders.length == 0) {
-            customerDiscount = customerDiscount + subtotal * WELCOME_DISCOUNT_RATE;
-          } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
-            customerDiscount = customerDiscount + BLACK_FRIDAY_DISCOUNT;
-          } else {
-            this.log.push("Invalid coupon " + couponCode);
-          }
-        }
+        const couponEvaluation = evaluateCoupon(customer, couponCode, subtotal, customerDiscount);
+        if (couponEvaluation.invalid) this.log.push("Invalid coupon " + couponCode);
 
-        subtotal = subtotal - customerDiscount;
+   ///Removed this code as it is refactored into a separate method  evaluateCoupon
+        // if (couponCode != null && couponCode != "") {
+        //   if (couponCode == "WELCOME10" && customer.orders.length == 0) {
+        //     customerDiscount = customerDiscount + subtotal * WELCOME_DISCOUNT_RATE;
+        //   } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
+        //     customerDiscount = customerDiscount + BLACK_FRIDAY_DISCOUNT;
+        //   } else {
+        //     this.log.push("Invalid coupon " + couponCode);
+        //   }
+        // }
+
+       let discountedTotal = subtotal - couponEvaluation.discount;
+
 //EXTRACTED SHIPPING CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // shipping
         let shipping = 0;
@@ -194,7 +218,7 @@ export class OrderProcessor {
         if (subtotal > FREE_SHIPPING_THRESHOLD && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
-          subtotal = subtotal + GIFT_WRAP_CHARGE;
+          discountedTotal = discountedTotal + GIFT_WRAP_CHARGE;
         }
         subtotal = subtotal + shipping;
 
