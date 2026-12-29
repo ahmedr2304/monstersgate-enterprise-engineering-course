@@ -93,7 +93,22 @@ const POINTS_DIVISOR = 10;
 
     return subtotal;
   }
-
+  //  add new function calculateCustomerDiscount as applying extract method refactoring technique
+function calculateCustomerDiscount(customer: Customer, subtotal: number):number{
+  let discount = 0;
+        if (customer.type == "regular") {
+          if (subtotal > REGULAR_DISCOUNT_THRESHOLD) discount = subtotal * REGULAR_DISCOUNT_RATE;
+        } else if (customer.type == "gold") {
+          discount = subtotal * GOLD_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        } else if (customer.type == "platinum") {
+          discount = subtotal * PLATINUM_DISCOUNT_RATE;
+          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        } else if (customer.type == "employee") {
+          discount = subtotal * EMPLOYEE_DISCOUNT_RATE;
+        }
+        return discount;
+}
 
 export class OrderProcessor {
   public log: string[] = [];
@@ -118,32 +133,38 @@ export class OrderProcessor {
         //extract the discount calculation into a separate method - REFACTORING
       //03- Code smell : magic numbers
       // 04-Code smell : Poor naming
-        // discount
-        let discount = 0;
-        if (customer.type == "regular") {
-          if (subtotal > REGULAR_DISCOUNT_THRESHOLD) discount = subtotal * REGULAR_DISCOUNT_RATE;
-        } else if (customer.type == "gold") {
-          discount = subtotal * GOLD_DISCOUNT_RATE;
-          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
-        } else if (customer.type == "platinum") {
-          discount = subtotal * PLATINUM_DISCOUNT_RATE;
-          if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
-        } else if (customer.type == "employee") {
-          discount = subtotal * EMPLOYEE_DISCOUNT_RATE;
-        }
+        
+      // discount
+      let  customerDiscount = calculateCustomerDiscount(customer, subtotal);
+      
+   // Removed this code as it is refactored into a separate method calculateCustomerDiscount
+        // let discount = 0;  
+        // if (customer.type == "regular") {
+        //   if (subtotal > REGULAR_DISCOUNT_THRESHOLD) discount = subtotal * REGULAR_DISCOUNT_RATE;
+        // } else if (customer.type == "gold") {
+        //   discount = subtotal * GOLD_DISCOUNT_RATE;
+        //   if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        // } else if (customer.type == "platinum") {
+        //   discount = subtotal * PLATINUM_DISCOUNT_RATE;
+        //   if (new Date().getFullYear() - customer.joinedYear > LOYALTY_YEARS_THRESHOLD) discount = discount + subtotal * LOYALTY_DISCOUNT_RATE;
+        // } else if (customer.type == "employee") {
+        //   discount = subtotal * EMPLOYEE_DISCOUNT_RATE;
+        // }
+
+
         //EXTRACTED COUPON CODE VALIDATION INTO A SEPARATE METHOD - REFACTORING
         // coupon
         if (couponCode != null && couponCode != "") {
           if (couponCode == "WELCOME10" && customer.orders.length == 0) {
-            discount = discount + subtotal * WELCOME_DISCOUNT_RATE;
+            customerDiscount = customerDiscount + subtotal * WELCOME_DISCOUNT_RATE;
           } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == NOVEMBER_MONTH_INDEX) {
-            discount = discount + BLACK_FRIDAY_DISCOUNT;
+            customerDiscount = customerDiscount + BLACK_FRIDAY_DISCOUNT;
           } else {
             this.log.push("Invalid coupon " + couponCode);
           }
         }
 
-        subtotal = subtotal - discount;
+        subtotal = subtotal - customerDiscount;
 //EXTRACTED SHIPPING CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // shipping
         let shipping = 0;
