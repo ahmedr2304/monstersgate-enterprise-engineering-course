@@ -233,7 +233,14 @@ function completeOrder(
   );
   processor.log.push("Order processed for " + customer.email + " total=" + total);
 }
-
+//add new function getVatPercentage as applying extract method refactoring technique and Extract Method
+ 
+function getVatPercentage(customer: Customer): number {
+  if (customer.country == "EG") return EGYPT_VAT_PERCENTAGE;
+  if (customer.country == "SA") return SAUDI_VAT_PERCENTAGE;
+  if (customer.country == "AE") return UAE_VAT_PERCENTAGE;
+  return 0;
+}
 
 
 export class OrderProcessor {
@@ -391,17 +398,19 @@ export class OrderProcessor {
     out += customer.name + "\n";
     out += formatAddress(customer) + "\n";
     out += "----------------\n";
-    let sub = 0;
-    for (const i of items) {
-      out += i.name + " x" + i.qty + " = " + i.price * i.qty + "\n";
-      sub = sub + i.price * i.qty;
+    let subtotal = 0;
+    for (const item of items) {
+      out += item.name + " x" + item.qty + " = " + item.price * item.qty + "\n";
+      subtotal = subtotal + item.price * item.qty;
     }
-    out += "Subtotal: " + sub + "\n";
-    let tax = 0;
-    if (customer.country == "EG") tax = EGYPT_VAT_PERCENTAGE;
-    else if (customer.country == "SA") tax = SAUDI_VAT_PERCENTAGE;
-    else if (customer.country == "AE") tax = UAE_VAT_PERCENTAGE;
-    out += "VAT: " + tax + "%\n";
+    out += "Subtotal: " + subtotal + "\n";
+
+    // let tax = 0;
+    // if (customer.country == "EG") tax = EGYPT_VAT_PERCENTAGE;
+    // else if (customer.country == "SA") tax = SAUDI_VAT_PERCENTAGE;
+    // else if (customer.country == "AE") tax = UAE_VAT_PERCENTAGE;
+    
+    out += "VAT: " + getVatPercentage(customer) + "%\n";
     out += "TOTAL: " + total + " EGP\n";
     return out;
   }
