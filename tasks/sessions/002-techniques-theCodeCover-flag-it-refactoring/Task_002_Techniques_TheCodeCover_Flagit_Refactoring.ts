@@ -83,7 +83,9 @@ const PERCENTAGE_SCALE = 100;
 const MONEY_PRECISION = 100;
 const POINTS_DIVISOR = 10;
 
-
+//
+const NO_ITEMS = -1;
+const NO_CUSTOMER = -2;
    //  add new function calculateSubtotal as applying extract method refactoring technique 
   function calculateSubtotal(items: Item[]): number {
     let subtotal = 0;
@@ -248,11 +250,21 @@ export class OrderProcessor {
   ): number 
   {
     //02- Code smell : Deeply nested code
- 
 
-    if (customer != null) {
-    if (items.length > 0) {
+  // Replace Nested Conditional
+   if (customer == null)
+    {
+      this.log.push("No customer");
+      return NO_CUSTOMER;
+    }
+// Replace Nested Conditional
+    if(items.length == 0)
+      {
+        this.log.push("No items");
+        return NO_ITEMS;        
+      }
 
+    
         let subtotal = calculateSubtotal(items);
         //extract the discount calculation into a separate method - REFACTORING
       //03- Code smell : magic numbers
@@ -364,14 +376,9 @@ export class OrderProcessor {
         }
 
         return total;
-      } else {
-        this.log.push("No items");
-        return -1;
-      }
-    } else {
-      this.log.push("No customer");
-      return -2;
-    }
+       
+    
+    
  
 
 
