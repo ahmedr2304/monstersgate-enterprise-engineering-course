@@ -45,6 +45,16 @@ export class Customer {
     this.joinedYear = joinedYear;
   }
 }
+   //  add new function calculateSubtotal as applying extract method refactoring technique 
+  function calculateSubtotal(items: Item[]): number {
+    let subtotal = 0;
+    for (const item of items) {
+        subtotal += item.price * item.qty;
+    }
+
+    return subtotal;
+  }
+
 
 export class OrderProcessor {
   public log: string[] = [];
@@ -65,92 +75,92 @@ export class OrderProcessor {
     if (customer != null) {
     if (items.length > 0) {
 
-        let total = calculateSubtotal(items);
+        let subtotal = calculateSubtotal(items);
         //extract the discount calculation into a separate method - REFACTORING
       //03- Code smell : magic numbers
       // 04-Code smell : Poor naming
         // discount
-        let d = 0;
+        let discount = 0;
         if (customer.type == "regular") {
-          if (total > 500) d = total * 0.02;
+          if (subtotal > 500) discount = subtotal * 0.02;
         } else if (customer.type == "gold") {
-          d = total * 0.05;
-          if (new Date().getFullYear() - customer.joinedYear > 5) d = d + total * 0.02;
+          discount = subtotal * 0.05;
+          if (new Date().getFullYear() - customer.joinedYear > 5) discount = discount + subtotal * 0.02;
         } else if (customer.type == "platinum") {
-          d = total * 0.1;
-          if (new Date().getFullYear() - customer.joinedYear > 5) d = d + total * 0.02;
+          discount = subtotal * 0.1;
+          if (new Date().getFullYear() - customer.joinedYear > 5) discount = discount + subtotal * 0.02;
         } else if (customer.type == "employee") {
-          d = total * 0.3;
+          discount = subtotal * 0.3;
         }
         //EXTRACTED COUPON CODE VALIDATION INTO A SEPARATE METHOD - REFACTORING
         // coupon
         if (couponCode != null && couponCode != "") {
           if (couponCode == "WELCOME10" && customer.orders.length == 0) {
-            d = d + total * 0.1;
+            discount = discount + subtotal * 0.1;
           } else if (couponCode == "BLACKFRIDAY" && new Date().getMonth() == 10) {
-            d = d + 50;
+            discount = discount + 50;
           } else {
             this.log.push("Invalid coupon " + couponCode);
           }
         }
 
-        total = total - d;
+        subtotal = subtotal - discount;
 //EXTRACTED SHIPPING CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // shipping
-        let s = 0;
+        let shipping = 0;
         if (customer.country == "EG") {
           if (express) {
-            s = 80;
+            shipping = 80;
           } else {
-            s = 40;
+            shipping = 40;
           }
-          if (customer.city == "Cairo" || customer.city == "Giza") s = s - 10;
+          if (customer.city == "Cairo" || customer.city == "Giza") shipping = shipping - 10;
         } else if (customer.country == "SA" || customer.country == "AE") {
-          if (express) s = 250;
-          else s = 150;
+          if (express) shipping = 250;
+          else shipping = 150;
         } else {
-          if (express) s = 400;
-          else s = 300;
+          if (express) shipping = 400;
+          else shipping = 300;
         }
 
-        let w = 0;
+        let weight = 0;
         for (const i of items) {
-          if (i.category == "electronics") w += 2 * i.qty;
-          else if (i.category == "books") w += 0.5 * i.qty;
-          else w += 1 * i.qty;
+          if (i.category == "electronics") weight += 2 * i.qty;
+          else if (i.category == "books") weight += 0.5 * i.qty;
+          else weight += 1 * i.qty;
         }
-        if (w > 10) s = s + (w - 10) * 5;
+        if (weight > 10) shipping = shipping + (weight - 10) * 5;
 
-        if (total > 1000 && customer.type != "regular") s = 0;
+        if (subtotal > 1000 && customer.type != "regular") shipping = 0;
 
         if (giftWrap) {
-          total = total + 25;
+          subtotal = subtotal + 25;
         }
-        total = total + s;
+        subtotal = subtotal + shipping;
       //EXTRACTED TAX CALCULATION INTO A SEPARATE METHOD - REFACTORING
         // tax
         let tax = 0;
-        if (customer.country == "EG") tax = total * 0.14;
-        else if (customer.country == "SA") tax = total * 0.15;
-        else if (customer.country == "AE") tax = total * 0.05;
-        total = total + tax;
+        if (customer.country == "EG") tax = subtotal * 0.14;
+        else if (customer.country == "SA") tax = subtotal * 0.15;
+        else if (customer.country == "AE") tax = subtotal * 0.05;
+        subtotal = subtotal + tax;
 
-        total = Math.round(total * 100) / 100;
+        subtotal = Math.round(subtotal * 100) / 100;
 
         if (!isTest) {
-          customer.orders.push({ items: items, total: total, date: new Date() });
-          customer.points = customer.points + Math.floor(total / 10);
+          customer.orders.push({ items: items, total: subtotal, date: new Date() });
+          customer.points = customer.points + Math.floor(subtotal / 10);
           if (customer.type == "employee") customer.points = 0; // employees don't earn points
           this.sendEmail(
             customer.email,
             "Order confirmed",
-            "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
+            "Hi " + customer.name + ", your total is " + subtotal + " EGP. Shipping to " +
               customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
           );
-          this.log.push("Order processed for " + customer.email + " total=" + total);
+          this.log.push("Order processed for " + customer.email + " total=" + subtotal);
         }
 
-        return total;
+        return subtotal;
       } else {
         this.log.push("No items");
         return -1;
@@ -159,15 +169,7 @@ export class OrderProcessor {
       this.log.push("No customer");
       return -2;
     }
-    //  add new function calculateSubtotal as applying extract method refactoring technique 
-  function calculateSubtotal(items: Item[]): number {
-    let subtotal = 0;
-    for (const item of items) {
-        subtotal += item.price * item.qty;
-    }
-
-    return subtotal;
-     }
+ 
 
 
   }
