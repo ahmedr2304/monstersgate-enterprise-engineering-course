@@ -215,7 +215,22 @@ function roundMoney(total: number): number {
 function formatAddress(customer: Customer): string {
   return customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country;
 }
+//add new function completeOrder as applying extract method refactoring technique 
+function completeOrder(
+  processor: OrderProcessor, customer: Customer, items: Item[], total: number
+): void {
+  customer.orders.push({ items: items, total: total, date: new Date() });
+  customer.points = customer.points + Math.floor(total / POINTS_DIVISOR);
+  if (customer.type == "employee") customer.points = 0;
 
+  processor.sendEmail(
+    customer.email,
+    "Order confirmed",
+    "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
+      formatAddress(customer)
+  );
+  processor.log.push("Order processed for " + customer.email + " total=" + total);
+}
 
 
 
@@ -334,17 +349,18 @@ export class OrderProcessor {
         //subtotal = Math.round(subtotal * MONEY_PRECISION) / MONEY_PRECISION;
         const total = roundMoney(subtotal);
         if (!isTest) {
-          customer.orders.push({ items: items, total: total, date: new Date() });
-          customer.points = customer.points + Math.floor(total / POINTS_DIVISOR);
-          if (customer.type == "employee") customer.points = 0; // employees don't earn points
-          this.sendEmail(
-            customer.email,
-            "Order confirmed",
-            "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
-             formatAddress(customer)
-            //  customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
-          );
-          this.log.push("Order processed for " + customer.email + " total=" + total);
+           completeOrder(this, customer, items, total);
+          // customer.orders.push({ items: items, total: total, date: new Date() });
+          // customer.points = customer.points + Math.floor(total / POINTS_DIVISOR);
+          // if (customer.type == "employee") customer.points = 0; // employees don't earn points
+          // this.sendEmail(
+          //   customer.email,
+          //   "Order confirmed",
+          //   "Hi " + customer.name + ", your total is " + total + " EGP. Shipping to " +
+          //    formatAddress(customer)
+          //   //  customer.street + ", " + customer.city + ", " + customer.zip + ", " + customer.country
+          // );
+          // this.log.push("Order processed for " + customer.email + " total=" + total);
         }
 
         return total;
