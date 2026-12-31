@@ -26,5 +26,6 @@ Ahmed Ramadan's public study workspace for the [Monstersgate mentorship](https:/
 | --- | --- |
 | 01 | [Session 01 —URL-Shortener-HLD](tasks/sessions/001-url-shortener-hld/Task_001_URL_Shortener_HLD_Starter.md)  |
 | 02 | [Session 02 -Techniques_TheCodeCover_Flagit_Refactoring](tasks/sessions/002-techniques-theCodeCover-flag-it-refactoring/Task_002_Techniques_TheCodeCover_Flagit_Refactoring.ts)  |
+| 03 | [Session 02 -SOLID_Violation](tasks/sessions/003-Find_the_SOLID_Violations/README.md) |
 
 
